@@ -1,6 +1,6 @@
 # Profile Updater
 
-ZennやQiitaの記事、connpassのイベントのリストを取得し、Githubのプロフィールを更新します。
+ZennやQiita、はてなブログの記事、teratailの質問のリストを取得し、Githubのプロフィールを更新します。
 
 # 結果例
 
@@ -23,6 +23,10 @@ https://github.com/kumackey/profile-updater/blob/main/docs/README.md
 | `qiita_max_articles`  | NO  | Qiitaの表示したい最大記事数。デフォルトは5             |
 | `zenn_user_id`        | NO  | ZennのユーザID                           |
 | `zenn_max_articles`   | NO  | Zennの表示したい最大記事数。デフォルトは5              |
+| `hatena_blog_domain`  | NO  | はてなブログのドメイン(例: `example.hatenablog.com`) |
+| `hatena_max_articles` | NO  | はてなブログの表示したい最大記事数。デフォルトは5          |
+| `teratail_user_id`    | NO  | teratailのユーザID                       |
+| `teratail_max_questions` | NO  | teratailの表示したい最大質問数。デフォルトは5         |
 
 ## qiita
 
@@ -40,6 +44,26 @@ withのパラメータとして`zenn_user_id`を指定してください。 そ�
 ```text:README.md
 <!-- profile updater begin: zenn -->
 <!-- profile updater end: zenn -->
+```
+
+## はてなブログ
+
+withのパラメータとして`hatena_blog_domain`を指定してください。独自ドメインも指定できます。 その上で、README.md内に以下記述を追加してください。
+
+```text:README.md
+<!-- profile updater begin: hatena -->
+<!-- profile updater end: hatena -->
+```
+
+記事はブログのRSSから取得するため、表示できるのはRSSに含まれる件数までです。
+
+## teratail
+
+自分が投稿した質問を表示します。withのパラメータとして`teratail_user_id`を指定してください。 その上で、README.md内に以下記述を追加してください。
+
+```text:README.md
+<!-- profile updater begin: teratail -->
+<!-- profile updater end: teratail -->
 ```
 
 ## connpass

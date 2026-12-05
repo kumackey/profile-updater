@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/kumackey/profile-updater/internal/adapter"
 	"github.com/kumackey/profile-updater/internal/domain"
@@ -34,8 +35,23 @@ func main() {
 	}
 	qiitaSortByLgtm := getBool(os.Getenv("INPUT_QIITA_SORT_BY_LGTM"))
 
-	if zennUserID == "" && connpassNickname == "" && qiitaUserID == "" {
-		fmt.Println("zenn user id or connpass nickname required")
+	hatenaBlogDomain := getDomain(os.Getenv("INPUT_HATENA_BLOG_DOMAIN"))
+	hatenaMaxArticles, err := getMaxLines(os.Getenv("INPUT_HATENA_MAX_ARTICLES"))
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+
+	teratailUserID := os.Getenv("INPUT_TERATAIL_USER_ID")
+	teratailMaxQuestions, err := getMaxLines(os.Getenv("INPUT_TERATAIL_MAX_QUESTIONS"))
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+
+	if zennUserID == "" && connpassNickname == "" && qiitaUserID == "" &&
+		hatenaBlogDomain == "" && teratailUserID == "" {
+		fmt.Println("at least one of zenn, qiita, hatena blog or teratail input is required")
 		os.Exit(1)
 	}
 
@@ -44,6 +60,7 @@ func main() {
 		adapter.ConnpassAPIClient{},
 		adapter.QiitaAPIClient{},
 		adapter.NewRssClient(http.DefaultClient),
+		adapter.NewTeratailAPIClient(http.DefaultClient),
 	)
 	input := domain.NewUpdateProfileUseCaseInput(
 		zennUserID,
@@ -53,6 +70,10 @@ func main() {
 		qiitaUserID,
 		qiitaMaxArticles,
 		qiitaSortByLgtm,
+		hatenaBlogDomain,
+		hatenaMaxArticles,
+		teratailUserID,
+		teratailMaxQuestions,
 	)
 
 	err = u.Exec(context.Background(), input)
@@ -75,6 +96,11 @@ func getMaxLines(v string) (int, error) {
 	}
 
 	return maxArticles, nil
+}
+
+// getDomain は`https://example.hatenablog.com/`のようにURLで指定されてもドメインとして扱えるようにする。
+func getDomain(v string) string {
+	return strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(v), "https://"), "/")
 }
 
 func getBool(v string) bool {
