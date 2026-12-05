@@ -59,6 +59,20 @@ func (m *rssClientMock) FetchItems(ctx context.Context, u *url.URL) ([]RssItem, 
 	return ret.Get(0).([]RssItem), ret.Error(1)
 }
 
+type teratailClientMock struct {
+	mock.Mock
+}
+
+func (m *teratailClientMock) FetchQuestionList(
+	ctx context.Context,
+	userID string,
+	limit int,
+) ([]TeratailQuestion, error) {
+	ret := m.Called(ctx, userID, limit)
+
+	return ret.Get(0).([]TeratailQuestion), ret.Error(1)
+}
+
 func TestUpdateProfileUsecase_Exec(t *testing.T) {
 	var tests = map[string]struct {
 		input            UpdateProfileUsecaseInput
@@ -77,6 +91,18 @@ func TestUpdateProfileUsecase_Exec(t *testing.T) {
 			retProfileIOScan: &Profile{
 				Content: "<!-- profile updater begin: zenn --><!-- profile updater end: zenn -->" +
 					"<!-- profile updater begin: qiita --><!-- profile updater end: qiita -->",
+			},
+			output: nil,
+		},
+		"はてなブログとteratailの値が入っている": {
+			input: UpdateProfileUsecaseInput{
+				hatenaBlogDomain:     "kumackey.hatenablog.com",
+				hatenaMaxArticles:    5,
+				teratailUserID:       "kumackey",
+				teratailMaxQuestions: 5,
+			},
+			retProfileIOScan: &Profile{
+				Content: regexHatenaBegin + regexHatenaEnd + regexTeratailBegin + regexTeratailEnd,
 			},
 			output: nil,
 		},
@@ -109,7 +135,10 @@ func TestUpdateProfileUsecase_Exec(t *testing.T) {
 			connpassClientMock := new(connpassClientMock)
 			qiitaClientMock := new(qiitaClientMock)
 			rssClientMock := new(rssClientMock)
-			usecase := UpdateProfileUsecase{profileIOMock, connpassClientMock, qiitaClientMock, rssClientMock}
+			teratailClientMock := new(teratailClientMock)
+			usecase := NewUpdateProfileUsecase(
+				profileIOMock, connpassClientMock, qiitaClientMock, rssClientMock, teratailClientMock,
+			)
 			profileIOMock.On("Write", mock.Anything).Return(nil)
 			connpassClientMock.On("FetchEventList", mock.Anything, mock.Anything).
 				Return([]ConnpassEvent{}, nil)
@@ -119,6 +148,8 @@ func TestUpdateProfileUsecase_Exec(t *testing.T) {
 				Return([]QiitaArticle{}, nil)
 			rssClientMock.On("FetchItems", mock.Anything, mock.Anything).
 				Return([]RssItem{}, nil)
+			teratailClientMock.On("FetchQuestionList", mock.Anything, mock.Anything, mock.Anything).
+				Return([]TeratailQuestion{}, nil)
 
 			err := usecase.Exec(context.Background(), &test.input)
 			assert.ErrorIs(t, err, test.output)

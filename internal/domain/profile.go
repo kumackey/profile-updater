@@ -18,6 +18,10 @@ const (
 	regexConnpassEnd   = "<!-- profile updater end: connpass -->"   //nolint:gosec // セキュリティの問題でないので無視
 	regexQiitaBegin    = "<!-- profile updater begin: qiita -->"
 	regexQiitaEnd      = "<!-- profile updater end: qiita -->"
+	regexHatenaBegin   = "<!-- profile updater begin: hatena -->"
+	regexHatenaEnd     = "<!-- profile updater end: hatena -->"
+	regexTeratailBegin = "<!-- profile updater begin: teratail -->"
+	regexTeratailEnd   = "<!-- profile updater end: teratail -->"
 )
 
 var (
@@ -34,6 +38,14 @@ func (p *Profile) ReplaceConnpass(value string) (*Profile, error) {
 
 func (p *Profile) ReplaceQiita(value string) (*Profile, error) {
 	return p.replace(value, regexQiitaBegin, regexQiitaEnd)
+}
+
+func (p *Profile) ReplaceHatena(value string) (*Profile, error) {
+	return p.replace(value, regexHatenaBegin, regexHatenaEnd)
+}
+
+func (p *Profile) ReplaceTeratail(value string) (*Profile, error) {
+	return p.replace(value, regexTeratailBegin, regexTeratailEnd)
 }
 
 func (p *Profile) replace(value, replaceBegin, replaceEnd string) (*Profile, error) {

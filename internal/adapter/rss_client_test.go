@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/kumackey/profile-updater/internal/domain"
 
@@ -19,6 +20,9 @@ func TestRSSClient_FetchItems(t *testing.T) {
 		"kumackeyは8記事以上書いていること": {
 			mustURL("https://zenn.dev/kumackey/feed"), 8,
 		},
+		"はてなブログのフィードが取得できること": {
+			mustURL("https://staff.hatenablog.com/rss"), 1,
+		},
 	}
 
 	for name, test := range tests {
@@ -28,6 +32,16 @@ func TestRSSClient_FetchItems(t *testing.T) {
 			assert.Nil(t, err)
 			assert.GreaterOrEqual(t, len(items), test.wantCount)
 		})
+	}
+}
+
+func TestParsePubDate(t *testing.T) {
+	want := time.Date(2026, 11, 27, 1, 22, 23, 0, time.UTC)
+
+	for _, v := range []string{"Fri, 27 Nov 2026 01:22:23 GMT", "Fri, 27 Nov 2026 10:22:23 +0900"} {
+		got, err := parsePubDate(v)
+		assert.Nil(t, err)
+		assert.True(t, want.Equal(got), v)
 	}
 }
 

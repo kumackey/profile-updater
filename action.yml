@@ -1,5 +1,5 @@
 name: 'Profile Updater'
-description: 'This action updates your readme with Zenn, connpass, Qiita, etc.'
+description: 'This action updates your readme with Zenn, Qiita, Hatena Blog, teratail, etc.'
 author: 'kumackey <kumak1t09e0@gmail.com>'
 inputs:
   zenn_user_id:
@@ -22,6 +22,18 @@ inputs:
     required: false
   qiita_sort_by_lgtm:
     description: 'Qiitaの記事をLGTM数でソートする場合はtrue、作成日でソートする場合はfalse（デフォルト: false）'
+    required: false
+  hatena_blog_domain:
+    description: 'Hatena Blog domain, e.g. example.hatenablog.com'
+    required: false
+  hatena_max_articles:
+    description: 'Hatena Blog max article count, default 5'
+    required: false
+  teratail_user_id:
+    description: 'teratail user id'
+    required: false
+  teratail_max_questions:
+    description: 'teratail max question count, default 5'
     required: false
 runs:
   using: 'docker'

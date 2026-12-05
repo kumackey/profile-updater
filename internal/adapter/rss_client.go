@@ -52,7 +52,7 @@ func (r RSSClient) FetchItems(ctx context.Context, u *url.URL) ([]domain.RssItem
 
 	items := make([]domain.RssItem, 0, len(rss.Items))
 	for _, item := range rss.Items {
-		publishedAt, err := time.Parse(time.RFC1123, item.PubDate)
+		publishedAt, err := parsePubDate(item.PubDate)
 		if err != nil {
 			return nil, fmt.Errorf("failed to parse time: %w", err)
 		}
@@ -61,6 +61,15 @@ func (r RSSClient) FetchItems(ctx context.Context, u *url.URL) ([]domain.RssItem
 	}
 
 	return items, nil
+}
+
+// parsePubDate はZennのような`GMT`形式と、はてなブログのような`+0900`形式の両方を解釈する。
+func parsePubDate(v string) (time.Time, error) {
+	if t, err := time.Parse(time.RFC1123Z, v); err == nil {
+		return t, nil
+	}
+
+	return time.Parse(time.RFC1123, v)
 }
 
 type rssFeed struct {
